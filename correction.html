@@ -17,7 +17,7 @@
         --muted: #55636f;
         --line: #d3dbe2;
         --navy: #14344d;
-        --card-border: #14344d;
+        --frame-border: #14344d;
         --accent: #c2410c;
         --accent-ink: #ffffff;
         --accent-soft: #fdeee4;
@@ -28,7 +28,6 @@
         --green: #177245;
         --green-bg: #e2f3e8;
         --focus: #1d6fb8;
-        --shadow: 0 1px 3px rgba(21, 33, 45, .14);
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -40,7 +39,7 @@
           --muted: #a3b2c0;
           --line: #33424f;
           --navy: #0c2236;
-          --card-border: #3a6a96;
+          --frame-border: #3a6a96;
           --accent: #e05d1a;
           --accent-soft: #3a2417;
           --red: #ff9d94;
@@ -50,7 +49,6 @@
           --green: #7fd6a4;
           --green-bg: #173325;
           --focus: #6db3e8;
-          --shadow: 0 1px 3px rgba(0, 0, 0, .45);
         }
       }
       * { box-sizing: border-box; }
@@ -63,7 +61,15 @@
         line-height: 1.45;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 36px; }
+      /* One continuous frame: the side borders run from the header
+         straight down and close across the bottom. */
+      .wrap {
+        max-width: 640px; margin: 0 auto; padding: 0 16px 24px;
+        background: var(--surface);
+        border-left: 1px solid var(--frame-border);
+        border-right: 1px solid var(--frame-border);
+        border-bottom: 1px solid var(--frame-border);
+      }
       [hidden] { display: none !important; }
       h1 { font-size: 1.65rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; }
       h2 { font-size: 1.05rem; margin: 0 0 6px; }
@@ -86,10 +92,10 @@
       .band p { color: #c9d6e1; margin: 0; }
 
       .card {
-        background: var(--surface); border: 1px solid var(--card-border);
-        border-radius: 14px; padding: 18px 16px; box-shadow: var(--shadow);
-        margin-bottom: 16px;
+        padding: 2px 0 20px; margin-bottom: 20px;
+        border-bottom: 1px solid var(--line);
       }
+      #missing-card { border-bottom: none; margin-bottom: 0; padding-bottom: 4px; }
       .card > p:last-child { margin-bottom: 0; }
       .card-intro { color: var(--muted); font-size: .94rem; margin-bottom: 16px; }
 
@@ -170,7 +176,7 @@
       table.summary td:first-child { color: var(--muted); font-weight: 600; padding-right: 16px; }
       table.summary td:last-child { text-align: right; font-weight: 750; }
       table.summary tr:last-child td { border-bottom: none; }
-      .foot-note { font-size: .88rem; color: var(--muted); margin-top: 18px; }
+      .foot-note { font-size: .88rem; color: var(--muted); margin: 0; }
     </style>
   </head>
   <body>
