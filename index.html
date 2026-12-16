@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Fleet Open Items Update</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf0f3;
+        --surface: #ffffff;
+        --surface-2: #f4f7f9;
+        --ink: #15212d;
+        --muted: #55636f;
+        --line: #d3dbe2;
+        --navy: #14344d;
+        --accent: #c2410c;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee4;
+        --red: #b42318;
+        --red-bg: #fdecea;
+        --amber: #8a5a00;
+        --amber-bg: #fdf0d3;
+        --green: #177245;
+        --green-bg: #e2f3e8;
+        --grey-chip: #43535f;
+        --grey-bg: #e4eaef;
+        --focus: #1d6fb8;
+        --shadow: 0 1px 3px rgba(21, 33, 45, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f151c;
+          --surface: #1a232e;
+          --surface-2: #212e3b;
+          --ink: #e9eff5;
+          --muted: #a3b2c0;
+          --line: #33424f;
+          --navy: #0c2236;
+          --accent: #e05d1a;
+          --accent-soft: #3a2417;
+          --red: #ff9d94;
+          --red-bg: #3d1d1a;
+          --amber: #f2c66d;
+          --amber-bg: #3a2f14;
+          --green: #7fd6a4;
+          --green-bg: #173325;
+          --grey-chip: #c2d0dc;
+          --grey-bg: #2a3744;
+          --focus: #6db3e8;
+          --shadow: 0 1px 3px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 32px; }
+      [hidden] { display: none !important; }
+      h1 { font-size: 1.65rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; }
+      h2 { font-size: 1.05rem; margin: 0 0 10px; }
+      p { margin: 0 0 12px; }
+      .muted { color: var(--muted); }
+      button, select, input[type="text"], input[type="date"], textarea {
+        font: inherit; color: inherit;
+      }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .45; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+      /* ---------- top band ---------- */
+      .band {
+        background: var(--navy); color: #f2f6fa;
+        margin: 0 -16px 18px; padding: 20px 16px 16px;
+      }
+      .band .kicker {
+        font-size: .78rem; font-weight: 700; letter-spacing: .12em;
+        text-transform: uppercase; color: #f5a26b; margin: 0 0 6px;
+      }
+      .band p { color: #c9d6e1; margin: 0; }
+      .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .stat {
+        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+        border-radius: 10px; padding: 8px 12px; font-size: .9rem;
+      }
+      .stat strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+      .stat .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+      .dot-red { background: #ff6b5e; } .dot-amber { background: #f2c14e; } .dot-grey { background: #9fb4c4; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: 18px 16px; box-shadow: var(--shadow);
+        margin-bottom: 16px;
+      }
+      ol.how { margin: 0; padding-left: 1.3em; }
+      ol.how li { margin-bottom: 8px; }
+      ol.how li:last-child { margin-bottom: 0; }
+
+      label.field-label { display: block; font-weight: 700; margin-bottom: 8px; }
+      .req { color: var(--accent); font-weight: 800; }
+      select, input[type="text"], input[type="date"], textarea {
+        width: 100%; min-height: 52px; padding: 12px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: 10px; font-size: 1rem;
+      }
+      textarea { min-height: 84px; resize: vertical; }
+      .field { margin-bottom: 18px; }
+      .field:last-child { margin-bottom: 0; }
+      .hint { font-size: .88rem; color: var(--muted); margin-top: 6px; }
+
+      .btn-primary {
+        display: block; width: 100%; min-height: 58px; padding: 14px 18px;
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 12px;
+        font-size: 1.08rem; font-weight: 800;
+      }
+      .btn-primary:not(:disabled):active { filter: brightness(.92); }
+
+      /* ---------- issue screen ---------- */
+      .counter-bar {
+        position: sticky; top: 0; z-index: 10;
+        background: var(--navy); color: #f2f6fa;
+        margin: 0 -16px 16px; padding: 12px 16px 14px;
+      }
+      .counter-row {
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 12px; flex-wrap: wrap;
+      }
+      .counter { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .counter .of { color: #a9bfd1; font-weight: 600; font-size: 1rem; }
+      .answered { color: #c9d6e1; font-size: .9rem; font-variant-numeric: tabular-nums; }
+      .progress {
+        height: 10px; border-radius: 6px; margin-top: 10px;
+        background: rgba(255,255,255,.18); overflow: hidden;
+      }
+      .progress > div {
+        height: 100%; width: 0; border-radius: 6px;
+        background: #f07c2e; transition: width .3s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress > div { transition: none; }
+      }
+      .group-line { margin-top: 8px; font-size: .9rem; color: #c9d6e1; }
+      .group-line strong { color: #fff; }
+
+      .unit-row { display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+      .unit-badge {
+        background: var(--navy); color: #fff; border-radius: 12px;
+        padding: 8px 14px; text-align: center; flex: 0 0 auto;
+      }
+      .unit-badge .u-label {
+        display: block; font-size: .68rem; font-weight: 700;
+        letter-spacing: .14em; text-transform: uppercase; color: #f5a26b;
+      }
+      .unit-badge .u-num {
+        display: block; font-size: 2rem; font-weight: 800; line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+      .issue-text { font-size: 1.22rem; font-weight: 650; line-height: 1.3; flex: 1 1 220px; padding-top: 4px; }
+      .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        border-radius: 999px; padding: 5px 11px;
+        font-size: .86rem; font-weight: 650;
+        background: var(--grey-bg); color: var(--grey-chip);
+      }
+      .chip-red { background: var(--red-bg); color: var(--red); }
+      .chip-amber { background: var(--amber-bg); color: var(--amber); }
+      .chip-green { background: var(--green-bg); color: var(--green); }
+      .chip-stale { background: var(--red); color: #fff; letter-spacing: .04em; }
+      @media (prefers-color-scheme: dark) { .chip-stale { color: #2a0f0c; background: #ff8a7d; } }
+
+      fieldset { border: none; margin: 0 0 20px; padding: 0; }
+      legend { font-weight: 800; font-size: 1.02rem; padding: 0; margin-bottom: 10px; }
+      .options { display: grid; gap: 10px; }
+      .options.cols-3 { grid-template-columns: 1fr; }
+      @media (min-width: 560px) {
+        .options.cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .options.cols-2 { grid-template-columns: 1fr 1fr; }
+      }
+      .opt {
+        display: flex; align-items: center; gap: 12px;
+        min-height: 56px; padding: 12px 14px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: 12px; font-weight: 600; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .opt input[type="radio"] {
+        width: 24px; height: 24px; flex: 0 0 auto; margin: 0;
+        accent-color: var(--accent);
+      }
+      .opt:has(input:checked) {
+        border-color: var(--accent); background: var(--accent-soft);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+      .opt .sub { display: block; font-weight: 500; font-size: .86rem; color: var(--muted); }
+      .opt.van-good:has(input:checked) { border-color: var(--green); background: var(--green-bg); box-shadow: inset 0 0 0 1px var(--green); }
+      .opt.van-good input { accent-color: var(--green); }
+      .opt.van-soft:has(input:checked) { border-color: var(--amber); background: var(--amber-bg); box-shadow: inset 0 0 0 1px var(--amber); }
+      .opt.van-soft input { accent-color: var(--amber); }
+      .opt.van-side:has(input:checked) { border-color: var(--red); background: var(--red-bg); box-shadow: inset 0 0 0 1px var(--red); }
+      .opt.van-side input { accent-color: var(--red); }
+
+      .still-needed {
+        font-size: .92rem; font-weight: 650; color: var(--muted);
+        margin: 0 0 10px; min-height: 1.4em;
+      }
+      .still-needed.ready { color: var(--green); }
+      .error-box {
+        background: var(--red-bg); color: var(--red);
+        border: 1.5px solid var(--red); border-radius: 12px;
+        padding: 12px 14px; font-weight: 650; margin-bottom: 14px;
+      }
+      .preview-banner {
+        background: var(--amber-bg); color: var(--amber);
+        border: 1.5px dashed var(--amber); border-radius: 12px;
+        padding: 10px 14px; font-weight: 700; margin-bottom: 16px;
+      }
+
+      .action-bar {
+        position: sticky; bottom: 0; z-index: 10;
+        display: flex; gap: 12px;
+        background: var(--bg);
+        padding: 12px 0 calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+        border-top: 1px solid var(--line);
+      }
+      .btn-back {
+        flex: 0 0 auto; min-height: 58px; padding: 14px 20px;
+        background: var(--surface); color: var(--ink);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        font-size: 1rem; font-weight: 750;
+      }
+      .action-bar .btn-primary { flex: 1 1 auto; width: auto; }
+
+      /* ---------- done screen ---------- */
+      .done-mark {
+        width: 64px; height: 64px; border-radius: 50%;
+        background: var(--green-bg); color: var(--green);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem; font-weight: 800; margin-bottom: 14px;
+      }
+      table.summary { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      table.summary td { padding: 9px 4px; border-bottom: 1px solid var(--line); }
+      table.summary td:last-child { text-align: right; font-weight: 800; }
+      table.summary tr:last-child td { border-bottom: none; }
+      .foot-note { font-size: .88rem; color: var(--muted); margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ================= START ================= -->
+      <section id="screen-start">
+        <div class="band">
+          <p class="kicker">DanFoss Couriers · Fleet maintenance</p>
+          <h1>Fleet open items — daily update</h1>
+          <p>Every open issue needs an answer today. One issue per screen, in order — Sideline vans first.</p>
+          <div class="stats" id="start-stats"></div>
+        </div>
+
+        <div class="preview-banner" data-preview hidden>
+          Preview mode — you can tap through everything, but no answers will be sent.
+        </div>
+
+        <div class="card">
+          <h2>How it works</h2>
+          <ol class="how">
+            <li>Pick your name, then work through the issues <strong>one at a time</strong>. The counter at the top shows where you are.</li>
+            <li>Each issue needs a <strong>status update</strong> and the van's <strong>current status</strong> before you can move on — no skipping.</li>
+            <li>Your answer for each issue is <strong>sent as soon as you tap Next</strong>, so nothing is lost if you have to stop partway.</li>
+            <li>Issues marked <strong>Completed</strong> or <strong>No longer an issue / duplicate</strong> come off the list. Everything else stays on tomorrow's list with your update.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label class="field-label" for="mechanic">Your name <span class="req">*</span></label>
+            <select id="mechanic" autocomplete="name">
+              <option value="">Choose your name…</option>
+            </select>
+          </div>
+          <div class="field" id="new-mechanic-field" hidden>
+            <label class="field-label" for="new-mechanic">New mechanic name <span class="req">*</span></label>
+            <input type="text" id="new-mechanic" placeholder="Type the name to add" autocomplete="off" />
+            <p class="hint">It will be added to the list for next time.</p>
+          </div>
+          <button type="button" class="btn-primary" id="btn-start" disabled>Start — issue 1 of 79</button>
+          <p class="hint" id="start-hint" style="text-align:center; margin-top:10px;">Choose your name to start.</p>
+        </div>
+
+        <p class="foot-note">List as of <span id="data-date"></span>. Vans with several problems appear once per problem, so each one can be confirmed separately.</p>
+      </section>
+
+      <!-- ================= ISSUE ================= -->
+      <section id="screen-issue" hidden>
+        <div class="counter-bar">
+          <div class="counter-row">
+            <span class="counter" id="counter" aria-live="polite">Issue 1 <span class="of">of 79</span></span>
+            <span class="answered" id="answered-count"></span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Issues answered" aria-valuemin="0" aria-valuemax="79" aria-valuenow="0" id="progress">
+            <div id="progress-fill"></div>
+          </div>
+          <div class="group-line" id="group-line"></div>
+        </div>
+
+        <div class="preview-banner" data-preview hidden>
+          Preview mode — answers are not being sent.
+        </div>
+
+        <div class="card">
+          <div class="unit-row">
+            <div class="unit-badge">
+              <span class="u-label">Unit</span>
+              <span class="u-num" id="issue-unit">—</span>
+            </div>
+            <div class="issue-text" id="issue-text" tabindex="-1"></div>
+          </div>
+          <div class="meta" id="issue-meta"></div>
+        </div>
+
+        <form id="issue-form" novalidate>
+          <fieldset>
+            <legend>Status update <span class="req">*</span></legend>
+            <div class="options cols-2" id="status-options"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Van status right now <span class="req">*</span></legend>
+            <div class="options cols-3" id="van-options"></div>
+          </fieldset>
+
+          <div class="field" id="vendor-field" hidden>
+            <label class="field-label" for="vendor">Which shop? <span class="req">*</span></label>
+            <select id="vendor">
+              <option value="">Choose shop…</option>
+            </select>
+          </div>
+          <div class="field" id="new-vendor-field" hidden>
+            <label class="field-label" for="new-vendor">New vendor name <span class="req">*</span></label>
+            <input type="text" id="new-vendor" placeholder="Type the shop name to add" autocomplete="off" />
+            <p class="hint">It will be added to the list for next time.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="answer-date">Date <span class="muted" style="font-weight:500;">(completed / planned / sent — optional)</span></label>
+            <input type="date" id="answer-date" />
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="notes">Notes <span class="muted" style="font-weight:500;">(optional)</span></label>
+            <textarea id="notes" placeholder="Anything Kelly should know about this one?"></textarea>
+          </div>
+        </form>
+
+        <div class="error-box" id="send-error" role="alert" hidden></div>
+        <p class="still-needed" id="still-needed" aria-live="polite"></p>
+
+        <div class="action-bar">
+          <button type="button" class="btn-back" id="btn-back">← Back</button>
+          <button type="button" class="btn-primary" id="btn-next" disabled>Send &amp; next issue →</button>
+        </div>
+      </section>
+
+      <!-- ================= DONE ================= -->
+      <section id="screen-done" hidden>
+        <div class="band">
+          <p class="kicker">DanFoss Couriers · Fleet maintenance</p>
+          <h1>All issues answered</h1>
+          <p id="done-sub">Thanks — every open item has an update for today.</p>
+        </div>
+
+        <div class="preview-banner" data-preview hidden>
+          Preview mode — no answers were sent.
+        </div>
+
+        <div class="card">
+          <div class="done-mark" aria-hidden="true">✓</div>
+          <h2 id="done-heading" tabindex="-1">Summary</h2>
+          <table class="summary" id="summary-table"></table>
+        </div>
+
+        <div class="card">
+          <h2>Van status confirmed</h2>
+          <table class="summary" id="van-summary-table"></table>
+          <p class="hint" style="margin-top:10px;">Issues marked Completed or No longer an issue / duplicate come off the open list. The rest stay on with today's update and will be back on tomorrow's list until they're confirmed fixed.</p>
+        </div>
+
+        <button type="button" class="btn-back" id="btn-review" style="width:100%;">← Go back and review answers</button>
+        <p class="foot-note">Changed your mind on one? Go back, change it, and tap Next again — the updated answer replaces the earlier one.</p>
+      </section>
+
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ===== Google Form (Fleet Maintenance — Open Item Update) =====
+         Answers POST to the form's formResponse endpoint, one response per
+         issue, using the entry IDs verified against the live form. */
+      var FORM_RESPONSE_URL =
+        "https://docs.google.com/forms/d/e/1FAIpQLSeLjhleMqraATGIvYQZBoHWMUFG791ZXSxzl37x_-Hqnb31rw/formResponse";
+      var ENTRY = {
+        name: "entry.1541208139",
+        newMechanic: "entry.471869385",
+        unit: "entry.705133807",
+        issue: "entry.1524268985",
+        status: "entry.988634117",
+        vanStatus: "entry.600746024",
+        shop: "entry.776779809",
+        newVendor: "entry.1162278134",
+        date: "entry.2024549881",
+        notes: "entry.737226003"
+      };
+
+      /* Option strings must match the Google Form exactly. */
+      var MECHANICS = ["Kevin Patton", "Robert Potts", "Neil Greyston", "Conrad Hill",
+        "Richard", "Kelly Gray", "Other", "Add new…"];
+      var STATUSES = ["Completed", "Planned", "Sent to shop", "Waiting on parts",
+        "In progress in-house", "No longer an issue / duplicate", "Other"];
+      var VAN_STATUSES = [
+        { value: "Good", label: "Good", sub: "Safe to drive", cls: "van-good" },
+        { value: "Soft Sideline (minor, safe to drive)", label: "Soft Sideline", sub: "Minor — safe to drive", cls: "van-soft" },
+        { value: "Sideline (grounded, do not use)", label: "Sideline", sub: "Grounded — do not use", cls: "van-side" }
+      ];
+      var VENDORS = ["Legacy", "Aaras", "Integra Tire", "Shane's", "CAR", "Den's Autobody",
+        "Alberni Automatic", "Ocean Track Auto", "Bumper to Bumper", "Jiffy Lube",
+        "Cowichan Auto", "Sunshine Mountain Ford", "Roadrunner Auto Glass",
+        "Georgia Straight Towing", "Lordco", "Mack", "Mid Island Towing",
+        "AB Alternators", "Laird Wheaton GM", "Steve Marshall Ford", "Fountain Tire",
+        "CTS (Comox)", "Other / not sent to shop", "Add new…"];
+
+      /* Open issues, refreshed daily when this page is rebuilt.
+         Order: Sideline → Soft Sideline → Unknown, oldest first. */
+      var DATA_DATE = "December 16, 2026";
+      var ISSUES = [
+  {
+    "unit": "502",
+    "date": "2026-06-22",
+    "status": "in shop",
+    "issue": "Turn signals need assessment (Jun 22 assessment list)",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "540",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Transmission clunks/skips",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "556",
+    "date": "2026-07-31",
+    "status": "in shop",
+    "issue": "Hydraulic lifter/camshaft — motor rebuild vs transmission swap quotes",
+    "shop": "Legacy",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "508",
+    "date": "2026-08-18",
+    "status": "open",
+    "issue": "Transmission starting to slip",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "560",
+    "date": "2026-08-18",
+    "status": "open",
+    "issue": "Transmission starting to slip",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "521",
+    "date": "2026-08-27",
+    "status": "in shop",
+    "issue": "Taken to Sea-Span Aug 27",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "201",
+    "date": "2026-09-15",
+    "status": "in shop",
+    "issue": "Taken to Sea-Span for Delta Sep 15",
+    "shop": "Aaras",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "511",
+    "date": "2026-09-15",
+    "status": "in shop",
+    "issue": "Taken to Sea-Span for Delta Sep 15",
+    "shop": "Aaras",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "511",
+    "date": "2026-09-15",
+    "status": "in shop",
+    "issue": "Shifter linkage (Jun 22)",
+    "shop": "Aaras",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "596",
+    "date": "2026-09-15",
+    "status": "in shop",
+    "issue": "Taken to Sea-Span for Delta Sep 15",
+    "shop": "Aaras",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "616",
+    "date": "2026-10-18",
+    "status": "in shop",
+    "issue": "Sideline for tires (Oct 18)",
+    "shop": "Legacy",
+    "reportedBy": "",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "507",
+    "date": "2026-11-10",
+    "status": "in shop",
+    "issue": "New battery to be installed, battery wont hold charge (Nov 10)",
+    "shop": "Aaras",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "516",
+    "date": "2026-11-10",
+    "status": "open",
+    "issue": "Headlight issue, sidelined question (Nov 10)",
+    "shop": "",
+    "reportedBy": "Conrad Hill",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "203",
+    "date": "2026-11-29",
+    "status": "in shop",
+    "issue": "Door alignment issues to be addressed that week (Nov 29)",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "504",
+    "date": "2026-11-29",
+    "status": "in shop",
+    "issue": "Needs new door handle, to be ordered Nov 30",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "609",
+    "date": "2026-11-29",
+    "status": "in shop",
+    "issue": "Windshield repair list (Nov 29)",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "614",
+    "date": "2026-11-29",
+    "status": "in shop",
+    "issue": "Windshield repair list (Nov 29)",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "559",
+    "date": "2026-11-30",
+    "status": "open",
+    "issue": "Transmission slips reverse/3rd/4th — at Shane's for assessment",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "607",
+    "date": "2026-11-30",
+    "status": "open",
+    "issue": "Flat tire, could not inflate (Nov 30)",
+    "shop": "",
+    "reportedBy": "Neil Greyston",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "233",
+    "date": "2026-12-09",
+    "status": "open",
+    "issue": "Died in Campbell River Dec 9",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "586",
+    "date": "2026-12-09",
+    "status": "in shop",
+    "issue": "Coolant leak, dropped at Legacy for pressure test, ETA Dec 10",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "47",
+    "date": "2026-12-10",
+    "status": "in shop",
+    "issue": "Bearing noise",
+    "shop": "Legacy",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "47",
+    "date": "2026-12-10",
+    "status": "in shop",
+    "issue": "Alternator belt noise",
+    "shop": "Legacy",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "558",
+    "date": "2026-12-10",
+    "status": "in shop",
+    "issue": "At Legacy for hood latch adjustment, 2-3 hrs (Dec 10)",
+    "shop": "Legacy",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "595",
+    "date": "2026-12-10",
+    "status": "in shop",
+    "issue": "Oil change at Aaras",
+    "shop": "Aaras",
+    "reportedBy": "Neil Greyston",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "595",
+    "date": "2026-12-10",
+    "status": "in shop",
+    "issue": "Needs brakes",
+    "shop": "Aaras",
+    "reportedBy": "Neil Greyston",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "65",
+    "date": "2026-12-10",
+    "status": "open",
+    "issue": "Oil low Dec 10 (rear brakes replaced at Legacy Dec 10)",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "213",
+    "date": "2026-12-14",
+    "status": "open",
+    "issue": "driver door does not close",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "255",
+    "date": "2026-12-15",
+    "status": "open",
+    "issue": "reefer tech coming from Victoria to repair, at off-lot, cannot be used by AMZ that day",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "515",
+    "date": "2026-12-15",
+    "status": "in shop",
+    "issue": "Park brake mechanism ETA Dec 15/16 at Legacy",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "525",
+    "date": "2026-12-15",
+    "status": "in shop",
+    "issue": "Fuel tank ETA Dec 17 at Legacy",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "573",
+    "date": "2026-12-15",
+    "status": "in shop",
+    "issue": "Transmission ETA Dec 21 at Legacy",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "580",
+    "date": "2026-12-15",
+    "status": "in shop",
+    "issue": "Overheating again, delivered to Legacy Dec 15, possible warranty",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "63",
+    "date": "2026-12-15",
+    "status": "in shop",
+    "issue": "Died on route in Parksville",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "63",
+    "date": "2026-12-15",
+    "status": "in shop",
+    "issue": "Won't go over 60 km/h",
+    "shop": "Legacy",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Sideline (inferred)"
+  },
+  {
+    "unit": "503",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Seats",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "503",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Radio",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "510",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Bad seats",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "522",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Seats",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "540",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Bad seats",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "67",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Seats",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "52",
+    "date": "2026-08-17",
+    "status": "open",
+    "issue": "Cracked windshield",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "508",
+    "date": "2026-08-18",
+    "status": "open",
+    "issue": "Needs seat cover",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "617",
+    "date": "2026-10-11",
+    "status": "open",
+    "issue": "Engine noise started again (Oct 11)",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "559",
+    "date": "2026-11-30",
+    "status": "open",
+    "issue": "Rear noise",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "559",
+    "date": "2026-11-30",
+    "status": "open",
+    "issue": "Cracked windshield",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "592",
+    "date": "2026-12-02",
+    "status": "open",
+    "issue": "Tire tread very low",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "102",
+    "date": "2026-12-05",
+    "status": "open",
+    "issue": "Driver door lower bolt pulled out of sheet metal — soft sideline until new door acquired",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "588",
+    "date": "2026-12-09",
+    "status": "open",
+    "issue": "Washer bottle hose disconnected",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "597",
+    "date": "2026-12-10",
+    "status": "open",
+    "issue": "No keys",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "207",
+    "date": "2026-12-12",
+    "status": "open",
+    "issue": "Left headlight out, address in morning",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "548",
+    "date": "2026-12-12",
+    "status": "open",
+    "issue": "Low oil",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "612",
+    "date": "2026-12-12",
+    "status": "open",
+    "issue": "No heat",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "579",
+    "date": "2026-12-14",
+    "status": "open",
+    "issue": "pouch with no key, key not in van",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "703",
+    "date": "2026-12-14",
+    "status": "open",
+    "issue": "Nail in tire, patch planned Dec 14",
+    "shop": "",
+    "reportedBy": "Neil Greyston",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "75",
+    "date": "2026-12-14",
+    "status": "open",
+    "issue": "Monitor oil consumption, use close to home",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "36",
+    "date": "2026-12-15",
+    "status": "open",
+    "issue": "noise, sounds like belt slipping, goes away at highway speed/revs",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Soft Sideline (inferred)"
+  },
+  {
+    "unit": "503",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Left fender broken",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "510",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Door glass",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "522",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Door glass hangs up",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "67",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Motor issues",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "67",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Brakes",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "67",
+    "date": "2026-07-08",
+    "status": "open",
+    "issue": "Suspension",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "514",
+    "date": "2026-08-11",
+    "status": "open",
+    "issue": "Cracked door",
+    "shop": "",
+    "reportedBy": "Neil Greyston",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "514",
+    "date": "2026-08-11",
+    "status": "open",
+    "issue": "Window falls out",
+    "shop": "",
+    "reportedBy": "Neil Greyston",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "52",
+    "date": "2026-08-17",
+    "status": "open",
+    "issue": "Coolant leak at water pump",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "52",
+    "date": "2026-08-17",
+    "status": "open",
+    "issue": "Worn front suspension",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "560",
+    "date": "2026-08-18",
+    "status": "open",
+    "issue": "Driver window hangs up",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "620",
+    "date": "2026-09-23",
+    "status": "open",
+    "issue": "Tires at 30%, one at 40% (Sep 23 tire survey)",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "658",
+    "date": "2026-10-19",
+    "status": "open",
+    "issue": "Needs service (Oct 19)",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "531",
+    "date": "2026-11-12",
+    "status": "open",
+    "issue": "Oil required",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "531",
+    "date": "2026-11-12",
+    "status": "open",
+    "issue": "Coolant required",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "574",
+    "date": "2026-11-22",
+    "status": "open",
+    "issue": "Needs front right tire, possibly all 4 (Nov 22)",
+    "shop": "",
+    "reportedBy": "Robert Potts",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "526",
+    "date": "2026-12-04",
+    "status": "open",
+    "issue": "Ready in Duncan, pickup to organize (Dec 4)",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "600",
+    "date": "2026-12-06",
+    "status": "open",
+    "issue": "driver door hinge splitting from body attachment, getting worse",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "605",
+    "date": "2026-12-06",
+    "status": "open",
+    "issue": "Driver door hinge splitting from body (same as 600), needs assessment",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "588",
+    "date": "2026-12-09",
+    "status": "open",
+    "issue": "Hood release cable — hood won't close fully",
+    "shop": "",
+    "reportedBy": "",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "518",
+    "date": "2026-12-10",
+    "status": "open",
+    "issue": "Oil 3.0 L low (Dec 10 triage)",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  },
+  {
+    "unit": "597",
+    "date": "2026-12-10",
+    "status": "open",
+    "issue": "Door striker needs adjustment",
+    "shop": "",
+    "reportedBy": "Kevin Patton",
+    "vanStatus": "Unknown — confirm"
+  }
+];
+
+      var GROUP_ORDER = { "Sideline (inferred)": 0, "Soft Sideline (inferred)": 1, "Unknown — confirm": 2 };
+      ISSUES.sort(function (a, b) {
+        var g = (GROUP_ORDER[a.vanStatus] || 0) - (GROUP_ORDER[b.vanStatus] || 0);
+        return g !== 0 ? g : (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      });
+      var TOTAL = ISSUES.length;
+
+      var PREVIEW = /[?&]preview=1\b/.test(window.location.search);
+
+      /* ===== state ===== */
+      var answers = ISSUES.map(function () {
+        return { status: "", van: "", vendor: "", newVendor: "", date: "", notes: "", sentSig: "" };
+      });
+      var current = 0;
+      var finished = false;
+      var sending = false;
+
+      /* ===== helpers ===== */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      function fmtDate(iso) {
+        var p = iso.split("-");
+        return MONTHS[Number(p[1]) - 1] + " " + Number(p[2]) + ", " + p[0];
+      }
+      function ageDays(iso) {
+        var p = iso.split("-");
+        var then = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(0, Math.round((today - then) / 86400000));
+      }
+      function groupOf(issue) {
+        if (issue.vanStatus.indexOf("Sideline") === 0) return "Sideline";
+        if (issue.vanStatus.indexOf("Soft") === 0) return "Soft Sideline";
+        return "Status unknown";
+      }
+      function sentCount() {
+        return answers.filter(function (a) { return a.sentSig !== ""; }).length;
+      }
+
+      /* ===== build static controls ===== */
+      MECHANICS.forEach(function (name) {
+        var o = document.createElement("option");
+        o.value = name; o.textContent = name;
+        $("mechanic").appendChild(o);
+      });
+      VENDORS.forEach(function (name) {
+        var o = document.createElement("option");
+        o.value = name; o.textContent = name;
+        $("vendor").appendChild(o);
+      });
+      STATUSES.forEach(function (s) {
+        var label = document.createElement("label");
+        label.className = "opt";
+        label.innerHTML = '<input type="radio" name="status" value="' + esc(s) + '"><span>' + esc(s) + "</span>";
+        $("status-options").appendChild(label);
+      });
+      VAN_STATUSES.forEach(function (v) {
+        var label = document.createElement("label");
+        label.className = "opt " + v.cls;
+        label.innerHTML = '<input type="radio" name="van" value="' + esc(v.value) + '">' +
+          "<span>" + esc(v.label) + '<span class="sub">' + esc(v.sub) + "</span></span>";
+        $("van-options").appendChild(label);
+      });
+
+      (function startStats() {
+        var vans = {};
+        var counts = { "Sideline": 0, "Soft Sideline": 0, "Status unknown": 0 };
+        ISSUES.forEach(function (i) { vans[i.unit] = true; counts[groupOf(i)]++; });
+        $("start-stats").innerHTML =
+          '<span class="stat"><strong>' + TOTAL + "</strong> open issues</span>" +
+          '<span class="stat"><strong>' + Object.keys(vans).length + "</strong> vans</span>" +
+          '<span class="stat"><span class="dot dot-red"></span><strong>' + counts["Sideline"] + "</strong> Sideline</span>" +
+          '<span class="stat"><span class="dot dot-amber"></span><strong>' + counts["Soft Sideline"] + "</strong> Soft Sideline</span>" +
+          '<span class="stat"><span class="dot dot-grey"></span><strong>' + counts["Status unknown"] + "</strong> unknown</span>";
+        $("data-date").textContent = DATA_DATE;
+        $("btn-start").textContent = "Start — issue 1 of " + TOTAL;
+      })();
+
+      if (PREVIEW) {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-preview]"), function (el) {
+          el.hidden = false;
+        });
+      }
+
+      /* ===== start screen ===== */
+      function mechanicName() { return $("mechanic").value; }
+      function refreshStart() {
+        var isNew = mechanicName() === "Add new…";
+        $("new-mechanic-field").hidden = !isNew;
+        var ok = mechanicName() !== "" && (!isNew || $("new-mechanic").value.trim() !== "");
+        $("btn-start").disabled = !ok;
+        $("start-hint").textContent = ok
+          ? "Answering as " + (isNew ? $("new-mechanic").value.trim() : mechanicName()) + "."
+          : (isNew ? "Type the new name to start." : "Choose your name to start.");
+      }
+      $("mechanic").addEventListener("change", refreshStart);
+      $("new-mechanic").addEventListener("input", refreshStart);
+
+      function show(screen) {
+        ["screen-start", "screen-issue", "screen-done"].forEach(function (id) {
+          $(id).hidden = id !== screen;
+        });
+        window.scrollTo(0, 0);
+      }
+
+      $("btn-start").addEventListener("click", function () {
+        show("screen-issue");
+        renderIssue(current, true);
+      });
+
+      /* ===== issue screen ===== */
+      function readFormIntoAnswer() {
+        var a = answers[current];
+        var s = document.querySelector('input[name="status"]:checked');
+        var v = document.querySelector('input[name="van"]:checked');
+        a.status = s ? s.value : "";
+        a.van = v ? v.value : "";
+        a.vendor = $("vendor").value;
+        a.newVendor = $("new-vendor").value.trim();
+        a.date = $("answer-date").value;
+        a.notes = $("notes").value.trim();
+        return a;
+      }
+
+      function missingParts(a) {
+        var missing = [];
+        if (!a.status) missing.push("a status update");
+        if (!a.van) missing.push("the van status");
+        if (a.status === "Sent to shop") {
+          if (!a.vendor) missing.push("which shop");
+          else if (a.vendor === "Add new…" && !a.newVendor) missing.push("the new shop name");
+        }
+        return missing;
+      }
+
+      function refreshIssueControls() {
+        var a = readFormIntoAnswer();
+        $("vendor-field").hidden = a.status !== "Sent to shop";
+        $("new-vendor-field").hidden = !(a.status === "Sent to shop" && a.vendor === "Add new…");
+        var missing = missingParts(a);
+        var last = current === TOTAL - 1;
+        $("btn-next").disabled = missing.length > 0 || sending;
+        $("btn-next").textContent = sending
+          ? "Sending…"
+          : PREVIEW
+            ? (last ? "Finish (preview) →" : "Next issue (preview) →")
+            : (last ? "Send & finish ✓" : "Send & next issue →");
+        var note = $("still-needed");
+        if (missing.length > 0) {
+          note.textContent = "Still needed: " + missing.join(" · ") + ".";
+          note.className = "still-needed";
+        } else {
+          note.textContent = PREVIEW
+            ? "Ready. In the real form this answer would be sent now."
+            : "Ready — tapping Next sends this answer.";
+          note.className = "still-needed ready";
+        }
+      }
+
+      function renderIssue(index, focus) {
+        current = index;
+        var issue = ISSUES[index];
+        var a = answers[index];
+
+        $("counter").innerHTML = "Issue " + (index + 1) + ' <span class="of">of ' + TOTAL + "</span>";
+        var sent = sentCount();
+        $("answered-count").textContent = sent + " answered · " + (TOTAL - sent) + " to go";
+        $("progress").setAttribute("aria-valuemax", TOTAL);
+        $("progress").setAttribute("aria-valuenow", sent);
+        $("progress-fill").style.width = (TOTAL ? (sent / TOTAL) * 100 : 0) + "%";
+        var who = mechanicName() === "Add new…" ? $("new-mechanic").value.trim() : mechanicName();
+        $("group-line").innerHTML =
+          "<strong>" + esc(groupOf(issue)) + "</strong> group · answering as " + esc(who);
+
+        $("issue-unit").textContent = issue.unit;
+        $("issue-text").textContent = issue.issue;
+
+        var age = ageDays(issue.date);
+        var chips = [];
+        if (issue.vanStatus.indexOf("Sideline") === 0)
+          chips.push('<span class="chip chip-red">Currently listed: Sideline — please confirm</span>');
+        else if (issue.vanStatus.indexOf("Soft") === 0)
+          chips.push('<span class="chip chip-amber">Currently listed: Soft Sideline — please confirm</span>');
+        else
+          chips.push('<span class="chip">Van status unknown — please confirm</span>');
+        chips.push('<span class="chip">Reported ' + fmtDate(issue.date) + " · " +
+          (age === 0 ? "today" : age === 1 ? "1 day ago" : age + " days ago") + "</span>");
+        if (age > 7) chips.push('<span class="chip chip-stale">STALE — over 7 days</span>');
+        if (issue.status === "in shop")
+          chips.push('<span class="chip">Last known: in shop' + (issue.shop ? " at " + esc(issue.shop) : "") + "</span>");
+        var reporter = issue.reportedBy || "";
+        if (reporter && reporter.charAt(0) !== "+" && reporter.charAt(0) !== "@" && reporter !== "You")
+          chips.push('<span class="chip">Reported by ' + esc(reporter) + "</span>");
+        $("issue-meta").innerHTML = chips.join("");
+
+        /* restore any answer already given for this issue */
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="status"]'), function (r) {
+          r.checked = r.value === a.status;
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="van"]'), function (r) {
+          r.checked = r.value === a.van;
+        });
+        /* preselect the known shop as a convenience; still theirs to change */
+        $("vendor").value = a.vendor || (VENDORS.indexOf(issue.shop) >= 0 ? issue.shop : "");
+        $("new-vendor").value = a.newVendor;
+        $("answer-date").value = a.date;
+        $("notes").value = a.notes;
+        $("send-error").hidden = true;
+        $("btn-back").textContent = index === 0 ? "← Name" : "← Back";
+
+        refreshIssueControls();
+        window.scrollTo(0, 0);
+        if (focus) $("issue-text").focus({ preventScroll: true });
+      }
+
+      $("issue-form").addEventListener("change", refreshIssueControls);
+      $("issue-form").addEventListener("input", refreshIssueControls);
+      $("issue-form").addEventListener("submit", function (e) { e.preventDefault(); });
+
+      $("btn-back").addEventListener("click", function () {
+        if (sending) return;
+        readFormIntoAnswer();
+        if (current === 0) { show("screen-start"); refreshStart(); }
+        else renderIssue(current - 1, true);
+      });
+
+      /* ===== submit one issue to Google Forms ===== */
+      function payloadFor(index) {
+        var issue = ISSUES[index];
+        var a = answers[index];
+        var params = new URLSearchParams();
+        params.set(ENTRY.name, mechanicName());
+        if (mechanicName() === "Add new…" && index === 0)
+          params.set(ENTRY.newMechanic, $("new-mechanic").value.trim());
+        params.set(ENTRY.unit, issue.unit);
+        params.set(ENTRY.issue, issue.issue);
+        params.set(ENTRY.status, a.status);
+        params.set(ENTRY.vanStatus, a.van);
+        if (a.status === "Sent to shop" && a.vendor) {
+          params.set(ENTRY.shop, a.vendor);
+          if (a.vendor === "Add new…") params.set(ENTRY.newVendor, a.newVendor);
+        }
+        if (a.date) {
+          /* Send both shapes: plain value for a text question,
+             _year/_month/_day for a date question. Google ignores the
+             shape it doesn't use. */
+          var p = a.date.split("-");
+          params.set(ENTRY.date, a.date);
+          params.set(ENTRY.date + "_year", p[0]);
+          params.set(ENTRY.date + "_month", String(Number(p[1])));
+          params.set(ENTRY.date + "_day", String(Number(p[2])));
+        }
+        if (a.notes) params.set(ENTRY.notes, a.notes);
+        return params;
+      }
+
+      function signature(index) {
+        return payloadFor(index).toString();
+      }
+
+      $("btn-next").addEventListener("click", function () {
+        if (sending) return;
+        var a = readFormIntoAnswer();
+        if (missingParts(a).length > 0) { refreshIssueControls(); return; }
+
+        var sig = signature(current);
+        var advance = function () {
+          answers[current].sentSig = sig;
+          if (current === TOTAL - 1) { finished = true; renderDone(); }
+          else renderIssue(current + 1, true);
+        };
+
+        /* Already sent this exact answer (went Back, changed nothing):
+           don't send a duplicate. */
+        if (PREVIEW || a.sentSig === sig) { advance(); return; }
+
+        sending = true;
+        $("send-error").hidden = true;
+        refreshIssueControls();
+
+        var controller = ("AbortController" in window) ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+
+        fetch(FORM_RESPONSE_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          body: payloadFor(current),
+          signal: controller ? controller.signal : undefined
+        }).then(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          advance();
+        }).catch(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          var box = $("send-error");
+          box.textContent = "That answer didn't send — check your connection and tap Next again. " +
+            "You're still on issue " + (current + 1) + " of " + TOTAL + "; nothing was skipped.";
+          box.hidden = false;
+          refreshIssueControls();
+          box.scrollIntoView({ block: "center" });
+        });
+      });
+
+      /* ===== done screen ===== */
+      function renderDone() {
+        show("screen-done");
+        var who = mechanicName() === "Add new…" ? $("new-mechanic").value.trim() : mechanicName();
+        $("done-sub").textContent = "Thanks" + (who ? ", " + who.split(" ")[0] : "") +
+          " — all " + TOTAL + " open items have an update for today.";
+
+        var byStatus = {};
+        STATUSES.forEach(function (s) { byStatus[s] = 0; });
+        var byVan = {};
+        VAN_STATUSES.forEach(function (v) { byVan[v.value] = 0; });
+        var completedUnits = [];
+        answers.forEach(function (a, i) {
+          if (byStatus.hasOwnProperty(a.status)) byStatus[a.status]++;
+          if (byVan.hasOwnProperty(a.van)) byVan[a.van]++;
+          if (a.status === "Completed") completedUnits.push(ISSUES[i].unit);
+        });
+
+        $("summary-table").innerHTML = STATUSES.map(function (s) {
+          return "<tr><td>" + esc(s) + "</td><td>" + byStatus[s] + "</td></tr>";
+        }).join("") +
+          "<tr><td><strong>Total answered</strong></td><td>" + TOTAL + " of " + TOTAL + "</td></tr>";
+
+        $("van-summary-table").innerHTML = VAN_STATUSES.map(function (v) {
+          return "<tr><td>" + esc(v.label) + ' <span class="muted">(' + esc(v.sub.toLowerCase()) +
+            ")</span></td><td>" + byVan[v.value] + "</td></tr>";
+        }).join("") +
+          (completedUnits.length
+            ? '<tr><td>Coming off the list (completed)</td><td>Unit' +
+              (completedUnits.length > 1 ? "s " : " ") + esc(completedUnits.join(", ")) + "</td></tr>"
+            : "");
+
+        $("done-heading").focus({ preventScroll: true });
+      }
+
+      $("btn-review").addEventListener("click", function () {
+        finished = false;
+        show("screen-issue");
+        renderIssue(TOTAL - 1, true);
+      });
+
+      /* Warn before losing your place mid-list (answers already sent stay sent). */
+      window.addEventListener("beforeunload", function (e) {
+        if (!finished && sentCount() > 0 && sentCount() < TOTAL) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      refreshStart();
+    </script>
+  </body>
+</html>
