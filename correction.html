@@ -17,6 +17,7 @@
         --muted: #55636f;
         --line: #d3dbe2;
         --navy: #14344d;
+        --card-border: #14344d;
         --accent: #c2410c;
         --accent-ink: #ffffff;
         --accent-soft: #fdeee4;
@@ -39,6 +40,7 @@
           --muted: #a3b2c0;
           --line: #33424f;
           --navy: #0c2236;
+          --card-border: #3a6a96;
           --accent: #e05d1a;
           --accent-soft: #3a2417;
           --red: #ff9d94;
@@ -82,14 +84,9 @@
         text-transform: uppercase; color: #f5a26b; margin: 0 0 6px;
       }
       .band p { color: #c9d6e1; margin: 0; }
-      .band .no-signin {
-        display: inline-block; margin-top: 12px;
-        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
-        border-radius: 999px; padding: 5px 12px; font-size: .88rem; color: #e6eef5;
-      }
 
       .card {
-        background: var(--surface); border: 1px solid var(--line);
+        background: var(--surface); border: 1px solid var(--card-border);
         border-radius: 14px; padding: 18px 16px; box-shadow: var(--shadow);
         margin-bottom: 16px;
       }
@@ -185,7 +182,6 @@
           <p class="kicker">DanFoss Couriers · EOS driver hours</p>
           <h1>EOS hours correction</h1>
           <p>Flagged shift recorded in error? Enter the corrected hours below — the driver, date, and original hours are locked in from the dispatch email.</p>
-          <span class="no-signin">No Google sign-in needed</span>
         </div>
 
         <div class="preview-banner" data-preview hidden>
