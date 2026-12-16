@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>EOS Hours Correction</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf0f3;
+        --surface: #ffffff;
+        --surface-2: #f4f7f9;
+        --locked-bg: #e8edf1;
+        --ink: #15212d;
+        --muted: #55636f;
+        --line: #d3dbe2;
+        --navy: #14344d;
+        --accent: #c2410c;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeee4;
+        --red: #b42318;
+        --red-bg: #fdecea;
+        --amber: #8a5a00;
+        --amber-bg: #fdf0d3;
+        --green: #177245;
+        --green-bg: #e2f3e8;
+        --focus: #1d6fb8;
+        --shadow: 0 1px 3px rgba(21, 33, 45, .14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f151c;
+          --surface: #1a232e;
+          --surface-2: #212e3b;
+          --locked-bg: #232f3c;
+          --ink: #e9eff5;
+          --muted: #a3b2c0;
+          --line: #33424f;
+          --navy: #0c2236;
+          --accent: #e05d1a;
+          --accent-soft: #3a2417;
+          --red: #ff9d94;
+          --red-bg: #3d1d1a;
+          --amber: #f2c66d;
+          --amber-bg: #3a2f14;
+          --green: #7fd6a4;
+          --green-bg: #173325;
+          --focus: #6db3e8;
+          --shadow: 0 1px 3px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px 36px; }
+      [hidden] { display: none !important; }
+      h1 { font-size: 1.65rem; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; }
+      h2 { font-size: 1.05rem; margin: 0 0 6px; }
+      p { margin: 0 0 12px; }
+      .muted { color: var(--muted); }
+      button, select, input, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: .45; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      a { color: var(--focus); font-weight: 650; }
+
+      .band {
+        background: var(--navy); color: #f2f6fa;
+        margin: 0 -16px 18px; padding: 20px 16px 16px;
+      }
+      .band .kicker {
+        font-size: .78rem; font-weight: 700; letter-spacing: .12em;
+        text-transform: uppercase; color: #f5a26b; margin: 0 0 6px;
+      }
+      .band p { color: #c9d6e1; margin: 0; }
+      .band .no-signin {
+        display: inline-block; margin-top: 12px;
+        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+        border-radius: 999px; padding: 5px 12px; font-size: .88rem; color: #e6eef5;
+      }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: 18px 16px; box-shadow: var(--shadow);
+        margin-bottom: 16px;
+      }
+      .card > p:last-child { margin-bottom: 0; }
+      .card-intro { color: var(--muted); font-size: .94rem; margin-bottom: 16px; }
+
+      .preview-banner {
+        background: var(--amber-bg); color: var(--amber);
+        border: 1.5px dashed var(--amber); border-radius: 12px;
+        padding: 10px 14px; font-weight: 700; margin-bottom: 16px;
+      }
+
+      .field { margin-bottom: 18px; }
+      .field:last-child { margin-bottom: 0; }
+      label.field-label {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-weight: 700; margin-bottom: 8px;
+      }
+      .req { color: var(--accent); font-weight: 800; }
+      .lock-chip {
+        display: inline-flex; align-items: center; gap: 4px;
+        background: var(--locked-bg); color: var(--muted);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 2px 9px; font-size: .76rem; font-weight: 700;
+        letter-spacing: .04em; text-transform: uppercase;
+      }
+      .lock-chip svg { width: 11px; height: 11px; flex: 0 0 auto; }
+      .pick-chip {
+        display: inline-flex; align-items: center;
+        background: var(--accent-soft); color: var(--accent);
+        border-radius: 999px; padding: 2px 9px;
+        font-size: .76rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      }
+      select, input[type="text"], textarea {
+        width: 100%; min-height: 52px; padding: 12px;
+        background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: 10px; font-size: 1rem;
+      }
+      textarea { min-height: 96px; resize: vertical; }
+      input[readonly] {
+        background: var(--locked-bg); color: var(--ink);
+        border-style: dashed; font-weight: 650;
+        cursor: not-allowed; -webkit-text-fill-color: var(--ink); opacity: 1;
+      }
+      .hint { font-size: .88rem; color: var(--muted); margin-top: 6px; }
+      .hint.delta { font-weight: 650; color: var(--green); min-height: 1.3em; }
+      .hint.delta.same { color: var(--amber); }
+
+      .locked-grid { display: grid; gap: 18px; }
+      @media (min-width: 560px) {
+        .locked-grid .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .locked-grid .field-pair .field { margin-bottom: 0; }
+      }
+
+      .still-needed {
+        font-size: .92rem; font-weight: 650; color: var(--muted);
+        margin: 0 0 10px; min-height: 1.4em;
+      }
+      .still-needed.ready { color: var(--green); }
+      .error-box {
+        background: var(--red-bg); color: var(--red);
+        border: 1.5px solid var(--red); border-radius: 12px;
+        padding: 12px 14px; font-weight: 650; margin-bottom: 14px;
+      }
+      .btn-primary {
+        display: block; width: 100%; min-height: 58px; padding: 14px 18px;
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 12px;
+        font-size: 1.08rem; font-weight: 800;
+      }
+      .btn-primary:not(:disabled):active { filter: brightness(.92); }
+
+      .done-mark {
+        width: 64px; height: 64px; border-radius: 50%;
+        background: var(--green-bg); color: var(--green);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem; font-weight: 800; margin-bottom: 14px;
+      }
+      table.summary { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+      table.summary td { padding: 9px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      table.summary td:first-child { color: var(--muted); font-weight: 600; padding-right: 16px; }
+      table.summary td:last-child { text-align: right; font-weight: 750; }
+      table.summary tr:last-child td { border-bottom: none; }
+      .foot-note { font-size: .88rem; color: var(--muted); margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ================= FORM ================= -->
+      <section id="screen-form">
+        <div class="band">
+          <p class="kicker">DanFoss Couriers · EOS driver hours</p>
+          <h1>EOS hours correction</h1>
+          <p>Flagged shift recorded in error? Enter the corrected hours below — the driver, date, and original hours are locked in from the dispatch email.</p>
+          <span class="no-signin">No Google sign-in needed</span>
+        </div>
+
+        <div class="preview-banner" data-preview hidden>
+          Preview mode — you can fill this in, but nothing will be sent.
+        </div>
+
+        <!-- Missing / incomplete link -->
+        <div class="card" id="missing-card" hidden>
+          <h2>This link is missing the shift details</h2>
+          <p>Please open the correction link for this driver from the dispatch email — it carries the driver name, shift date, and original hours, locked so they can't be changed by mistake.</p>
+          <p>If you don't have that email handy, you can use the
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfatmVYiW9YEH6VU83j245bmpyYxT3osufT9K_guis2GZjvgA/viewform" target="_blank" rel="noopener">general EOS Hours Correction form</a>
+            and type the details in yourself.</p>
+        </div>
+
+        <form id="correction-form" novalidate hidden>
+          <div class="card">
+            <h2>Flagged shift</h2>
+            <p class="card-intro" id="locked-intro">These come from the dispatch email and can't be edited.</p>
+            <div class="locked-grid">
+              <div class="field">
+                <label class="field-label" for="driver-name">Driver name
+                  <span class="lock-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked</span>
+                </label>
+                <input type="text" id="driver-name" readonly aria-readonly="true" tabindex="-1" autocomplete="off" />
+              </div>
+              <div class="field-pair">
+                <div class="field" id="date-locked-field">
+                  <label class="field-label" for="shift-date-locked">Date of shift
+                    <span class="lock-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked</span>
+                  </label>
+                  <input type="text" id="shift-date-locked" readonly aria-readonly="true" tabindex="-1" autocomplete="off" />
+                  <p class="hint" id="shift-date-friendly"></p>
+                </div>
+                <div class="field" id="date-picker-field" hidden>
+                  <label class="field-label" for="shift-date-picker">Date of shift
+                    <span class="pick-chip">Pick one</span>
+                  </label>
+                  <select id="shift-date-picker"></select>
+                  <p class="hint" id="picker-hint"></p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="original-hours">Original hours
+                    <span class="lock-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Locked</span>
+                  </label>
+                  <input type="text" id="original-hours" readonly aria-readonly="true" tabindex="-1" autocomplete="off" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Correction</h2>
+            <p class="card-intro">Treated as a data entry error — just give the right hours and a short note.</p>
+
+            <div class="field">
+              <label class="field-label" for="corrected-hours">Corrected hours <span class="req">*</span></label>
+              <input type="text" id="corrected-hours" inputmode="decimal" autocomplete="off"
+                     placeholder="e.g. 10.75" aria-describedby="corrected-hint" />
+              <p class="hint delta" id="corrected-hint" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="notes">Notes <span class="req">*</span></label>
+              <textarea id="notes" placeholder="What went wrong? e.g. Driver forgot to record lunch"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="your-name">Your name <span class="req">*</span></label>
+              <select id="your-name" autocomplete="name">
+                <option value="">Choose your name…</option>
+                <option value="Kelly Gray">Kelly Gray</option>
+                <option value="Neil Greyston">Neil Greyston</option>
+                <option value="Conrad Hill">Conrad Hill</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="error-box" id="send-error" role="alert" hidden></div>
+          <p class="still-needed" id="still-needed" aria-live="polite"></p>
+          <button type="submit" class="btn-primary" id="btn-submit" disabled>Submit correction</button>
+        </form>
+      </section>
+
+      <!-- ================= THANK YOU ================= -->
+      <section id="screen-done" hidden>
+        <div class="band">
+          <p class="kicker">DanFoss Couriers · EOS driver hours</p>
+          <h1>EOS hours correction</h1>
+        </div>
+
+        <div class="preview-banner" data-preview hidden>
+          Preview mode — nothing was sent.
+        </div>
+
+        <div class="card">
+          <div class="done-mark" aria-hidden="true">✓</div>
+          <h2 id="done-heading" tabindex="-1">Thank you for your feedback.</h2>
+          <p class="muted" id="done-sub">Your correction has been recorded.</p>
+          <table class="summary" id="summary-table"></table>
+        </div>
+        <p class="foot-note" id="done-foot">You can close this page.</p>
+      </section>
+
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ===== Google Form (EOS Hours Correction) =====
+         Corrections POST to the existing form's formResponse endpoint, so
+         they land in the same Corrections tab the monitor already reads.
+         Entry IDs verified against correction_form.json. */
+      var FORM_RESPONSE_URL =
+        "https://docs.google.com/forms/d/e/1FAIpQLSfatmVYiW9YEH6VU83j245bmpyYxT3osufT9K_guis2GZjvgA/formResponse";
+      var ENTRY = {
+        driver: "entry.531813644",
+        date: "entry.1314232931",
+        original: "entry.1471618638",
+        corrected: "entry.999612177",
+        notes: "entry.1789920320",
+        yourName: "entry.62636316"
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var PREVIEW = params.get("preview") === "1";
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      function fmtDate(iso) {
+        var p = iso.split("-");
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        return DAYS[d.getDay()] + ", " + MONTHS[Number(p[1]) - 1] + " " +
+               Number(p[2]) + ", " + p[0];
+      }
+      function fmtHours(n) {
+        return (Math.round(n * 100) / 100).toString();
+      }
+
+      /* ===== read the link =====
+         Expected: ?driver=Gurdas+Singh&shifts=2026-12-09:12.25,2026-12-14:12.17
+         Also accepts a single-shift shorthand: ?driver=…&date=2026-12-09&original=12.25 */
+      var driver = (params.get("driver") || "").trim();
+      var shifts = [];
+
+      function addShift(date, hoursRaw) {
+        date = String(date || "").trim();
+        var hours = parseFloat(String(hoursRaw == null ? "" : hoursRaw).trim());
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+        var p = date.split("-");
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        if (d.getFullYear() !== Number(p[0]) || d.getMonth() !== Number(p[1]) - 1 ||
+            d.getDate() !== Number(p[2])) return;
+        if (!isFinite(hours) || hours < 0 || hours > 24) return;
+        for (var i = 0; i < shifts.length; i++) {
+          if (shifts[i].date === date) return; /* one entry per date */
+        }
+        shifts.push({ date: date, hours: hours });
+      }
+
+      (params.get("shifts") || "").split(/[;,]/).forEach(function (part) {
+        var bits = part.split(":");
+        if (bits.length === 2) addShift(bits[0], bits[1]);
+      });
+      if (shifts.length === 0) {
+        addShift(params.get("date"),
+                 params.get("original") || params.get("hours") || params.get("originalHours"));
+      }
+      shifts.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+
+      if (PREVIEW) {
+        Array.prototype.forEach.call(document.querySelectorAll("[data-preview]"), function (el) {
+          el.hidden = false;
+        });
+      }
+
+      var sending = false;
+      var submitted = false;
+
+      function selectedShift() {
+        if (shifts.length > 1) {
+          var idx = Number($("shift-date-picker").value);
+          return shifts[idx] || shifts[0];
+        }
+        return shifts[0];
+      }
+
+      function correctedValue() {
+        var raw = $("corrected-hours").value.trim().replace(",", ".");
+        if (!/^(\d{1,2}(\.\d{1,2})?|\.\d{1,2})$/.test(raw)) return null;
+        var n = parseFloat(raw);
+        return (isFinite(n) && n >= 0 && n <= 24) ? n : null;
+      }
+
+      function refresh() {
+        var shift = selectedShift();
+        if (shift) {
+          $("original-hours").value = fmtHours(shift.hours) + " hours";
+        }
+        var corrected = correctedValue();
+        var hint = $("corrected-hint");
+        if (corrected !== null && shift) {
+          var diff = Math.round((corrected - shift.hours) * 100) / 100;
+          if (diff === 0) {
+            hint.textContent = "Same as the original hours — double-check that's right.";
+            hint.className = "hint delta same";
+          } else {
+            hint.textContent = fmtHours(shift.hours) + "h → " + fmtHours(corrected) + "h (" +
+              (diff > 0 ? "+" : "−") + fmtHours(Math.abs(diff)) + "h)";
+            hint.className = "hint delta";
+          }
+        } else {
+          hint.textContent = $("corrected-hours").value.trim() === ""
+            ? "Hours actually worked, e.g. 10.75 for 10¾ hours."
+            : "Enter hours between 0 and 24, e.g. 10.75.";
+          hint.className = "hint delta" + ($("corrected-hours").value.trim() === "" ? "" : " same");
+        }
+
+        var missing = [];
+        if (corrected === null) missing.push("corrected hours");
+        if ($("notes").value.trim() === "") missing.push("notes");
+        if ($("your-name").value === "") missing.push("your name");
+
+        $("btn-submit").disabled = missing.length > 0 || sending || submitted;
+        $("btn-submit").textContent = sending
+          ? "Sending…"
+          : PREVIEW ? "Submit correction (preview)" : "Submit correction";
+        var note = $("still-needed");
+        if (missing.length > 0) {
+          note.textContent = "Still needed: " + missing.join(" · ") + ".";
+          note.className = "still-needed";
+        } else {
+          note.textContent = PREVIEW
+            ? "Ready. In the real form this correction would be sent now."
+            : "Ready to submit.";
+          note.className = "still-needed ready";
+        }
+      }
+
+      function init() {
+        if (!driver || shifts.length === 0) {
+          $("missing-card").hidden = false;
+          return;
+        }
+        $("correction-form").hidden = false;
+        $("driver-name").value = driver;
+
+        if (shifts.length > 1) {
+          $("date-locked-field").hidden = true;
+          $("date-picker-field").hidden = false;
+          var picker = $("shift-date-picker");
+          shifts.forEach(function (s, i) {
+            var o = document.createElement("option");
+            o.value = String(i);
+            o.textContent = s.date + " — " + fmtHours(s.hours) + "h originally";
+            picker.appendChild(o);
+          });
+          $("locked-intro").textContent =
+            driver + " has " + shifts.length + " flagged shifts in the dispatch email. " +
+            "Pick the date you're correcting — the original hours update to match, and both stay locked.";
+          $("picker-hint").textContent = "Only these flagged dates can be chosen.";
+          picker.addEventListener("change", refresh);
+        } else {
+          $("shift-date-locked").value = shifts[0].date;
+          $("shift-date-friendly").textContent = fmtDate(shifts[0].date);
+        }
+
+        ["corrected-hours", "notes", "your-name"].forEach(function (id) {
+          $(id).addEventListener("input", refresh);
+          $(id).addEventListener("change", refresh);
+        });
+        refresh();
+      }
+
+      function showDone(shift, corrected) {
+        submitted = true;
+        $("screen-form").hidden = true;
+        $("screen-done").hidden = false;
+        $("summary-table").innerHTML =
+          "<tr><td>Driver</td><td>" + esc(driver) + "</td></tr>" +
+          "<tr><td>Date of shift</td><td>" + esc(shift.date) + "</td></tr>" +
+          "<tr><td>Hours</td><td>" + fmtHours(shift.hours) + "h → " + fmtHours(corrected) + "h</td></tr>" +
+          "<tr><td>Submitted by</td><td>" + esc($("your-name").value) + "</td></tr>";
+        if (shifts.length > 1) {
+          $("done-foot").textContent =
+            "To correct another of " + driver + "'s flagged shifts, open the correction link " +
+            "from the dispatch email again and pick the other date. Otherwise, you can close this page.";
+        }
+        window.scrollTo(0, 0);
+        $("done-heading").focus({ preventScroll: true });
+      }
+
+      $("correction-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (sending || submitted) return;
+        var shift = selectedShift();
+        var corrected = correctedValue();
+        if (!shift || corrected === null || $("notes").value.trim() === "" ||
+            $("your-name").value === "") {
+          refresh();
+          return;
+        }
+
+        if (PREVIEW) { showDone(shift, corrected); return; }
+
+        sending = true;
+        $("send-error").hidden = true;
+        refresh();
+
+        var body = new URLSearchParams();
+        body.set(ENTRY.driver, driver);
+        body.set(ENTRY.date, shift.date);
+        body.set(ENTRY.original, fmtHours(shift.hours));
+        body.set(ENTRY.corrected, fmtHours(corrected));
+        body.set(ENTRY.notes, $("notes").value.trim());
+        body.set(ENTRY.yourName, $("your-name").value);
+
+        var controller = ("AbortController" in window) ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+
+        fetch(FORM_RESPONSE_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          body: body,
+          signal: controller ? controller.signal : undefined
+        }).then(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          showDone(shift, corrected);
+        }).catch(function () {
+          if (timer) clearTimeout(timer);
+          sending = false;
+          var box = $("send-error");
+          box.textContent = "That correction didn't send — check your connection and tap " +
+            "Submit again. Nothing was recorded yet, and your entries are still here.";
+          box.hidden = false;
+          refresh();
+          box.scrollIntoView({ block: "center" });
+        });
+      });
+
+      init();
+    </script>
+  </body>
+</html>
