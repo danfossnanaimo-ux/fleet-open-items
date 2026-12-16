@@ -335,12 +335,29 @@
       }
 
       /* ===== read the link =====
-         Expected: ?driver=Gurdas+Singh&shifts=2026-12-09:12.25,2026-12-14:12.17
+         Expected: ?driver=Gurdas+Singh&shifts=2026-12-09:12.25:12,2026-12-14:12.17:12
+         Each shift is date:hours:flag, where flag is 60 (>60h period), 12
+         (>12h shift), or 60+12 (both). The flag may be omitted
+         (date:hours) for warning-only shifts.
          Also accepts a single-shift shorthand: ?driver=…&date=2026-12-09&original=12.25 */
       var driver = (params.get("driver") || "").trim();
       var shifts = [];
 
-      function addShift(date, hoursRaw) {
+      function normalizeFlag(flagRaw) {
+        /* A raw "+" in the query decodes to a space, so "60+12" may
+           arrive as "60 12"; accept both spellings and either order. */
+        var flag = String(flagRaw == null ? "" : flagRaw).trim().replace(/\s+/g, "+");
+        if (flag === "12+60") flag = "60+12";
+        return (flag === "60" || flag === "12" || flag === "60+12") ? flag : "";
+      }
+      function flagLabel(flag) {
+        if (flag === "60") return " — >60";
+        if (flag === "12") return " — >12";
+        if (flag === "60+12") return " — >60 / >12";
+        return "";
+      }
+
+      function addShift(date, hoursRaw, flagRaw) {
         date = String(date || "").trim();
         var hours = parseFloat(String(hoursRaw == null ? "" : hoursRaw).trim());
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
@@ -352,12 +369,12 @@
         for (var i = 0; i < shifts.length; i++) {
           if (shifts[i].date === date) return; /* one entry per date */
         }
-        shifts.push({ date: date, hours: hours });
+        shifts.push({ date: date, hours: hours, flag: normalizeFlag(flagRaw) });
       }
 
       (params.get("shifts") || "").split(/[;,]/).forEach(function (part) {
         var bits = part.split(":");
-        if (bits.length === 2) addShift(bits[0], bits[1]);
+        if (bits.length === 2 || bits.length === 3) addShift(bits[0], bits[1], bits[2]);
       });
       if (shifts.length === 0) {
         addShift(params.get("date"),
@@ -449,7 +466,7 @@
           shifts.forEach(function (s, i) {
             var o = document.createElement("option");
             o.value = String(i);
-            o.textContent = s.date + " — " + fmtHours(s.hours) + "h originally";
+            o.textContent = s.date + " — " + fmtHours(s.hours) + "h" + flagLabel(s.flag);
             picker.appendChild(o);
           });
           $("locked-intro").textContent =
